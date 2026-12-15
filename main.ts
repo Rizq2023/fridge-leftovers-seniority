@@ -32,6 +32,28 @@ for (const beat of beats) {
 // Write, then read the file back and verify it byte for byte:
 // the judge reads /output/entry.txt, not this source, so a silent
 // truncation or an extra blank line would change the entry itself.
+// A text message has no room for decoration: every word either
+// counts the nights of neglect, names the noodles chosen instead,
+// or delivers the seniority verdict. This guard rejects filler
+// words and pleading tones that would soften the dry voice, and
+// it keeps the three sentences in their escalating order, so the
+// punchline can never drift ahead of the neglect that earns it.
+const filler = ["please", "just", "really", "very", "maybe", "sorry"];
+for (const word of filler) {
+  if (new RegExp(`\\b${word}\\b`, "i").test(message)) {
+    throw new Error(`filler or pleading word softens the fridge: ${word}`);
+  }
+}
+const order = ["Third night", "ordered noodles anyway", "seniority now"];
+let cursor = -1;
+for (const marker of order) {
+  const at = message.indexOf(marker);
+  if (at <= cursor) throw new Error(`beats out of order at: ${marker}`);
+  cursor = at;
+}
+const sentences = message.split(". ").length;
+if (sentences !== 3) throw new Error(`expected 3 short sentences, got ${sentences}`);
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", message + "\n", "utf8");
 const written = readFileSync("/output/entry.txt", "utf8");
